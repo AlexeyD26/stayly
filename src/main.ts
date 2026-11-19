@@ -1,3 +1,20 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { createRouter, createWebHistory } from 'vue-router'
+import { VueQueryPlugin } from '@tanstack/vue-query'
+import '@fontsource-variable/manrope'
+import './style.scss'
 import App from './App.vue'
-createApp(App).mount('#app')
+import HotelList from './HotelList.vue'
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: HotelList },
+    { path: '/favorites', component: HotelList },
+    { path: '/hotel/:id', component: () => import('./HotelPage.vue') },
+    { path: '/trips', component: () => import('./MyTrips.vue') },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
+  scrollBehavior: (_, __, saved) => saved || { top: 0 },
+})
+createApp(App).use(createPinia()).use(router).use(VueQueryPlugin).mount('#app')
