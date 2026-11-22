@@ -25,7 +25,8 @@ function draw() {
   map.fitBounds(bounds, { maxZoom: 13, padding: [50, 50] })
 }
 onMounted(() => {
-  map = L.map(el.value!)
+  map = L.map(el.value!, { zoomControl: false })
+  L.control.zoom({ zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map)
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map)
