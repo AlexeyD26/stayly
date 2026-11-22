@@ -90,7 +90,17 @@ function search() {
           <small><Star fill="currentColor" />{{ hotel.rating.toFixed(1).replace('.', ',') }}</small>
         </h3>
         <p>{{ hotel.city }} · {{ hotel.area }}</p>
-        <strong>от {{ money(hotel.price) }}</strong> за ночь</RouterLink
+        <strong>от {{ money(hotel.price) }}</strong> за ночь
+        <p>
+          За поездку от
+          {{
+            money(
+              hotel.price *
+                nights(store.search.start, store.search.end) *
+                Math.ceil(store.search.guests / 2),
+            )
+          }}
+        </p></RouterLink
       >
       <button
         class="heart"
