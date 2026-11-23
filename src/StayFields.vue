@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarDays, Users } from '@lucide/vue'
+import { CalendarDays, Users, Minus, Plus } from '@lucide/vue'
 import { day } from './catalog'
 defineProps<{ value: { start: string; end: string; guests: number } }>()
 const emit = defineEmits<{
@@ -18,13 +18,27 @@ const emit = defineEmits<{
       :value="value[key]"
       @change="emit('changeDate', key, ($event.target as HTMLInputElement).value)"
   /></label>
-  <label
-    ><Users /><span>Гости</span
-    ><select
-      :value="value.guests"
-      @change="emit('guests', Number(($event.target as HTMLSelectElement).value))"
-    >
-      <option v-for="n in 4" :key="n" :value="n">{{ n }} {{ n === 1 ? 'гость' : 'гостя' }}</option>
-    </select></label
-  >
+
+  <div class="guests" role="group" aria-label="Количество гостей">
+    <div class="guest-title"><Users />Гости</div>
+    <div class="counter">
+      <button
+        type="button"
+        aria-label="Убрать гостя"
+        :disabled="value.guests <= 1"
+        @click="emit('guests', value.guests - 1)"
+      >
+        <Minus />
+      </button>
+      <output aria-label="Количество гостей">{{ value.guests }}</output>
+      <button
+        type="button"
+        aria-label="Добавить гостя"
+        :disabled="value.guests >= 4"
+        @click="emit('guests', value.guests + 1)"
+      >
+        <Plus />
+      </button>
+    </div>
+  </div>
 </template>
