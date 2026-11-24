@@ -10,13 +10,15 @@ const route = useRoute(),
 const hotel = computed(() => hotels.find((h) => h.id === Number(route.params.id)))
 const dates = store.search
 const count = computed(() => nights(dates.start, dates.end))
-const premium = ref(false)
-const room = computed(() => (premium.value ? 'Люкс' : 'Стандарт'))
+
+const rooms = [
+  { name: 'Стандарт', extra: 0 },
+  { name: 'Люкс', extra: 2500 },
+]
+const room = ref(rooms[0])
+const quantity = computed(() => Math.ceil(dates.guests / 2))
 const total = computed(
-  () =>
-    ((hotel.value?.price || 0) + (premium.value ? 2500 : 0)) *
-    count.value *
-    Math.ceil(dates.guests / 2),
+  () => ((hotel.value?.price || 0) + room.value.extra) * count.value * quantity.value,
 )
 const error = computed(() => {
   if (!count.value || dates.start < day()) return 'Проверьте даты заезда и выезда.'
@@ -37,7 +39,7 @@ function book() {
     id: crypto.randomUUID(),
     hotel: hotel.value.id,
     ...dates,
-    room: room.value,
+    room: room.value.name,
     total: total.value,
     cancelled: false,
   })
@@ -63,12 +65,20 @@ function book() {
           @change-date="(key, v) => (dates[key] = v)"
           @guests="dates.guests = $event"
         />
-        <select v-model="premium" aria-label="Категория номера">
-          <option :value="false">Стандарт · {{ money(hotel.price) }}</option>
-          <option :value="true">Люкс · {{ money(hotel.price + 2500) }}</option>
-        </select>
-        <span>Ночей — {{ count }} · Номеров — {{ Math.ceil(dates.guests / 2) }}</span>
-        <strong>Итого {{ money(total) }}</strong>
+
+        <fieldset class="rooms">
+          <legend>Категория номера <span>за ночь</span></legend>
+          <label v-for="item in rooms" :key="item.name">
+            <input v-model="room" type="radio" name="room" :value="item" />
+            {{ item.name }}<b>{{ money(hotel.price + item.extra) }}</b>
+          </label>
+        </fieldset>
+        <div class="summary">
+          <span>Ночей — {{ count }} · Номеров — {{ quantity }}</span>
+          <strong aria-live="polite"
+            >Итого <b>{{ money(total) }}</b></strong
+          >
+        </div>
         <span v-if="error" role="alert">{{ error }}</span>
         <button :disabled="!!error">Забронировать</button>
         <small>Демо без оплаты. Бронь сохранится в этом браузере.</small>
