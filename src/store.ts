@@ -1,3 +1,4 @@
+import { user } from './auth'
 import { ref, reactive, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { day } from './catalog'
@@ -13,10 +14,28 @@ export interface Trip {
 }
 export const useStay = defineStore('stay', () => {
   const search = reactive({ city: '', start: day(1), end: day(4), guests: 2 })
-  const saved = ref<number[]>(JSON.parse(localStorage.getItem('saved') || '[]'))
-  const trips = ref<Trip[]>(JSON.parse(localStorage.getItem('trips') || '[]'))
-  watch(saved, (v) => localStorage.setItem('saved', JSON.stringify(v)), { deep: true })
-  watch(trips, (v) => localStorage.setItem('trips', JSON.stringify(v)), { deep: true })
+
+  function key(name: string) {
+    return user.value ? name + ':' + user.value.id : name
+  }
+  const saved = ref<number[]>([])
+  const trips = ref<Trip[]>([])
+  watch(
+    () => user.value?.id,
+    () => {
+      saved.value = JSON.parse(localStorage.getItem(key('saved')) || '[]')
+      trips.value = JSON.parse(localStorage.getItem(key('trips')) || '[]')
+    },
+    { immediate: true, flush: 'sync' },
+  )
+  watch(saved, (v) => localStorage.setItem(key('saved'), JSON.stringify(v)), {
+    deep: true,
+    flush: 'sync',
+  })
+  watch(trips, (v) => localStorage.setItem(key('trips'), JSON.stringify(v)), {
+    deep: true,
+    flush: 'sync',
+  })
   function toggle(id: number) {
     saved.value = saved.value.includes(id)
       ? saved.value.filter((x) => x !== id)

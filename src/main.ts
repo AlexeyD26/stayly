@@ -1,3 +1,4 @@
+import { connect } from './auth'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
@@ -9,6 +10,7 @@ import HotelList from './HotelList.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/profile', component: () => import('./ProfilePage.vue') },
     { path: '/', component: HotelList },
     { path: '/favorites', component: HotelList },
     { path: '/hotel/:id', component: () => import('./HotelPage.vue') },
@@ -17,4 +19,5 @@ const router = createRouter({
   ],
   scrollBehavior: (_, __, saved) => saved || { top: 0 },
 })
+await connect()
 createApp(App).use(createPinia()).use(router).use(VueQueryPlugin).mount('#app')
