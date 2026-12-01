@@ -1,73 +1,43 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { hotels, money, nights, overlaps, day } from './catalog'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { Heart, Star, MapPin, Check, ArrowLeft } from '@lucide/vue'
+
+import { hotels } from './catalog'
 import { useStay } from './store'
 import HotelGallery from './HotelGallery.vue'
-import { Heart, Star, MapPin, Check, ArrowLeft } from '@lucide/vue'
-import StayFields from './StayFields.vue'
-const route = useRoute(),
-  router = useRouter(),
-  store = useStay()
-const hotel = computed(() => hotels.find((h) => h.id === Number(route.params.id)))
-const dates = store.search
-const count = computed(() => nights(dates.start, dates.end))
+import BookingForm from './BookingForm.vue'
 
-const rooms = [
-  { name: 'Стандарт', extra: 0 },
-  { name: 'Люкс', extra: 2500 },
-]
-const room = ref(rooms[0])
-const quantity = computed(() => Math.ceil(dates.guests / 2))
-const total = computed(
-  () => ((hotel.value?.price || 0) + room.value.extra) * count.value * quantity.value,
-)
-const error = computed(() => {
-  if (!count.value || dates.start < day()) return 'Проверьте даты заезда и выезда.'
-  if (
-    store.trips.some(
-      (t) =>
-        !t.cancelled &&
-        t.hotel === hotel.value?.id &&
-        overlaps(t.start, t.end, dates.start, dates.end),
-    )
-  )
-    return 'У вас уже есть бронь на эти даты в этом отеле.'
-  return ''
-})
-function book() {
-  if (!hotel.value || error.value) return
-  store.trips.unshift({
-    id: crypto.randomUUID(),
-    hotel: hotel.value.id,
-    ...dates,
-    room: room.value.name,
-    total: total.value,
-    cancelled: false,
-  })
-  router.push('/trips')
-}
+const route = useRoute()
+const store = useStay()
+const hotel = computed(() => hotels.find((h) => h.id === Number(route.params.id)))
 </script>
+
 <template>
   <div class="hotel-actions">
-    <RouterLink to="/"><ArrowLeft />Все отели</RouterLink>
+    <RouterLink to="/">
+      <ArrowLeft />
+      Все отели
+    </RouterLink>
     <button
       v-if="hotel"
       class="light"
       :aria-pressed="store.saved.includes(hotel.id)"
       @click="store.toggle(hotel.id)"
     >
-      <Heart :fill="store.saved.includes(hotel.id) ? 'currentColor' : 'none'" />{{
-        store.saved.includes(hotel.id) ? 'В избранном' : 'В избранное'
-      }}
+      <Heart :fill="store.saved.includes(hotel.id) ? 'currentColor' : 'none'" />
+      {{ store.saved.includes(hotel.id) ? 'В избранном' : 'В избранное' }}
     </button>
   </div>
   <template v-if="hotel">
     <h1 class="hotel-name">{{ hotel.name }}</h1>
     <div class="location">
-      <Star fill="currentColor" /><b>{{ hotel.rating.toFixed(1).replace('.', ',') }}</b
-      ><MapPin />{{ hotel.city }}, {{ hotel.area }}
+      <Star fill="currentColor" />
+      <b>{{ hotel.rating.toFixed(1).replace('.', ',') }}</b>
+      <MapPin />
+      {{ hotel.city }}, {{ hotel.area }}
     </div>
+
     <HotelGallery :hotel="hotel" />
     <div class="details">
       <section>
@@ -84,9 +54,11 @@ function book() {
             ]"
             :key="item"
           >
-            <Check />{{ item }}
+            <Check />
+            {{ item }}
           </li>
         </ul>
+
         <h3>Отзывы гостей</h3>
         <div v-for="review in hotel.reviews" :key="review.name" class="review">
           <b>{{ review.name[0] }}</b>
@@ -96,31 +68,8 @@ function book() {
           </div>
         </div>
       </section>
-      <form class="panel" @submit.prevent="book">
-        <h3>Ваша поездка</h3>
-        <StayFields
-          :value="dates"
-          @change-date="(key, v) => (dates[key] = v)"
-          @guests="dates.guests = $event"
-        />
 
-        <fieldset class="rooms">
-          <legend>Категория номера <span>за ночь</span></legend>
-          <label v-for="item in rooms" :key="item.name">
-            <input v-model="room" type="radio" name="room" :value="item" />
-            {{ item.name }}<b>{{ money(hotel.price + item.extra) }}</b>
-          </label>
-        </fieldset>
-        <div class="summary">
-          <span>Ночей — {{ count }} · Номеров — {{ quantity }}</span>
-          <strong aria-live="polite"
-            >Итого <b>{{ money(total) }}</b></strong
-          >
-        </div>
-        <span v-if="error" role="alert">{{ error }}</span>
-        <button :disabled="!!error">Забронировать</button>
-        <small>Демо без оплаты. Бронь сохранится в этом браузере.</small>
-      </form>
+      <BookingForm :hotel="hotel" />
     </div>
   </template>
   <h2 v-else>Отель не найден</h2>
@@ -136,6 +85,7 @@ li,
   align-items: center;
   gap: 8px;
 }
+
 .hotel-actions {
   justify-content: space-between;
   font-size: 14px;
@@ -147,11 +97,13 @@ li,
     color: #db3a51;
   }
 }
+
 .hotel-name {
   font-size: clamp(28px, 4vw, 40px);
   margin: 18px 0 12px;
   letter-spacing: -0.035em;
 }
+
 .location {
   margin-bottom: 22px;
   color: #58665f;
@@ -168,6 +120,7 @@ li,
     color: #ffaf24;
   }
 }
+
 .details {
   margin-top: 30px;
   line-height: 1.55;
@@ -176,6 +129,7 @@ li,
     font-size: 22px;
   }
 }
+
 ul {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -188,6 +142,7 @@ ul {
     color: #00765b;
   }
 }
+
 .review {
   align-items: flex-start;
   gap: 14px;
@@ -207,6 +162,7 @@ ul {
     color: #53625b;
   }
 }
+
 @media (max-width: 760px) {
   .details {
     gap: 26px;
@@ -222,6 +178,7 @@ ul {
     gap: 5px;
   }
 }
+
 @media (max-width: 500px) {
   ul {
     grid-template-columns: 1fr;
