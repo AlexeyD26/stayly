@@ -7,6 +7,7 @@ import '@fontsource-variable/manrope'
 import './style.scss'
 import App from './App.vue'
 import HotelList from './HotelList.vue'
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -19,5 +20,7 @@ const router = createRouter({
   ],
   scrollBehavior: (_, __, saved) => saved || { top: 0 },
 })
+
 await connect()
+
 createApp(App).use(createPinia()).use(router).use(VueQueryPlugin).mount('#app')

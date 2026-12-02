@@ -1,23 +1,30 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ChevronLeft, ChevronRight, Images, X } from '@lucide/vue'
+
 import type { Hotel } from './catalog'
+
 const props = defineProps<{ hotel: Hotel }>()
+
 const photos = computed(() => [
   { src: props.hotel.photo + '.jpg', alt: props.hotel.name },
   ...props.hotel.gallery,
 ])
+
 const current = ref(0)
 const dialog = ref<HTMLDialogElement>()
+
 function openPhoto(index: number) {
   current.value = index
   dialog.value?.showModal()
 }
+
 function move(step: number) {
   const size = photos.value.length
   current.value = (current.value + step + size) % size
 }
 </script>
+
 <template>
   <div class="gallery">
     <button
@@ -27,7 +34,10 @@ function move(step: number) {
       @click="openPhoto(index)"
     >
       <img :src="'/' + photo.src" :alt="photo.alt" />
-      <span v-if="index === photos.length - 1"><Images />Все фото</span>
+      <span v-if="index === photos.length - 1">
+        <Images />
+        Все фото
+      </span>
     </button>
   </div>
   <dialog
@@ -41,13 +51,14 @@ function move(step: number) {
     <button class="close" aria-label="Закрыть" @click="dialog?.close()"><X /></button>
     <div class="controls">
       <button aria-label="Предыдущее фото" @click="move(-1)"><ChevronLeft /></button>
-      <span aria-live="polite"
-        >{{ current + 1 }} / {{ photos.length }} · {{ photos[current].alt }}</span
-      >
+      <span aria-live="polite">
+        {{ current + 1 }} / {{ photos.length }} · {{ photos[current].alt }}
+      </span>
       <button aria-label="Следующее фото" @click="move(1)"><ChevronRight /></button>
     </div>
   </dialog>
 </template>
+
 <style scoped lang="scss">
 .gallery {
   display: grid;
@@ -93,6 +104,7 @@ function move(step: number) {
     font-size: 13px;
   }
 }
+
 dialog {
   background: transparent;
   color: white;
@@ -144,6 +156,7 @@ dialog {
     }
   }
 }
+
 @media (max-width: 600px) {
   .gallery {
     height: 210px;

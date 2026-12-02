@@ -201,8 +201,10 @@ export const hotels = [
     feature: 'Тёплый бассейн под открытым небом и прогулочная аллея вдоль моря.',
   },
 ]
+
 export type Hotel = (typeof hotels)[number]
 export const money = (n: number) => n.toLocaleString('ru-RU') + ' ₽'
+
 export function day(offset = 0) {
   const d = new Date()
   d.setDate(d.getDate() + offset)
@@ -212,10 +214,12 @@ export function day(offset = 0) {
     String(d.getDate()).padStart(2, '0'),
   ].join('-')
 }
+
 export function nights(start: string, end: string) {
   const count = (Date.parse(end) - Date.parse(start)) / 86400000
   return Number.isInteger(count) && count > 0 ? count : 0
 }
+
 export function overlaps(a: string, b: string, c: string, d: string) {
   return a < d && c < b
 }

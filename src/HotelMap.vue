@@ -4,11 +4,15 @@ import 'leaflet/dist/leaflet.css'
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { money, type Hotel } from './catalog'
+
 const props = defineProps<{ hotels: Hotel[] }>()
 const el = ref<HTMLElement>()
+
 const router = useRouter()
 let map: L.Map
+
 const markers = L.layerGroup()
+
 function draw() {
   markers.clearLayers()
   const bounds = L.latLngBounds([])
@@ -24,6 +28,7 @@ function draw() {
   }
   map.fitBounds(bounds, { maxZoom: 13, padding: [50, 50] })
 }
+
 onMounted(() => {
   map = L.map(el.value!, { zoomControl: false })
   L.control.zoom({ zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map)
@@ -36,4 +41,5 @@ onMounted(() => {
 watch(() => props.hotels, draw)
 onBeforeUnmount(() => map.remove())
 </script>
+
 <template><div ref="el" class="map"></div></template>

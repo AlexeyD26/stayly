@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { UserRound, Heart, BriefcaseBusiness, ChevronRight } from '@lucide/vue'
+
 import { client, user, authError } from './auth'
 import { useStay } from './store'
+
 const store = useStay()
 const email = ref('')
 const busy = ref(false)
 const sent = ref(false)
+
 async function submit() {
   if (!client || busy.value) return
   busy.value = true
   authError.value = ''
   sent.value = false
   const logout = !!user.value
+
   try {
     const { error } = logout
       ? await client.auth.signOut({ scope: 'local' })
@@ -32,20 +36,32 @@ async function submit() {
   }
 }
 </script>
+
 <template>
   <h2>Личный кабинет</h2>
+
   <div class="account">
     <section class="panel">
-      <h3><UserRound />{{ user ? 'Мой профиль' : 'Гостевой профиль' }}</h3>
+      <h3>
+        <UserRound />
+        {{ user ? 'Мой профиль' : 'Гостевой профиль' }}
+      </h3>
       <p v-if="user">{{ user.email }}</p>
       <p>Поездки и избранное хранятся в этом браузере отдельно для каждого профиля.</p>
-      <RouterLink to="/trips"
-        ><BriefcaseBusiness />Мои поездки <b>{{ store.trips.length }}</b><ChevronRight
-      /></RouterLink>
-      <RouterLink to="/favorites"
-        ><Heart />Избранное <b>{{ store.saved.length }}</b><ChevronRight
-      /></RouterLink>
+      <RouterLink to="/trips">
+        <BriefcaseBusiness />
+        Мои поездки
+        <b>{{ store.trips.length }}</b>
+        <ChevronRight />
+      </RouterLink>
+      <RouterLink to="/favorites">
+        <Heart />
+        Избранное
+        <b>{{ store.saved.length }}</b>
+        <ChevronRight />
+      </RouterLink>
     </section>
+
     <form v-if="client" class="panel" @submit.prevent="submit">
       <h3>{{ user ? 'Управление сеансом' : 'Вход по почте' }}</h3>
       <template v-if="!user">
@@ -65,6 +81,7 @@ async function submit() {
         {{ busy ? 'Подождите…' : user ? 'Выйти' : 'Получить ссылку' }}
       </button>
     </form>
+
     <section v-else class="panel">
       <h3>Деморежим</h3>
       <p>
@@ -77,16 +94,19 @@ async function submit() {
     </section>
   </div>
 </template>
+
 <style scoped>
 .account {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 22px;
 }
+
 .panel {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
 h3,
 a {
   display: flex;
@@ -94,21 +114,25 @@ a {
   gap: 12px;
   justify-content: start;
 }
+
 a {
   font-weight: 750;
   color: #00765b;
   border-top: 1px solid #e8ecea;
   padding-top: 18px;
 }
+
 b {
   margin-left: auto;
 }
+
 input {
   cursor: text;
   border: 1px solid #ccd9d5;
   padding: 14px;
   border-radius: 12px;
 }
+
 p {
   line-height: 1.6;
 }
