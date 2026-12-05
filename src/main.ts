@@ -18,7 +18,12 @@ const router = createRouter({
     { path: '/trips', component: () => import('./MyTrips.vue') },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: (_, __, saved) => saved || { top: 0 },
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved
+    if (to.path === from.path) return false
+
+    return { top: 0 }
+  },
 })
 
 await connect()

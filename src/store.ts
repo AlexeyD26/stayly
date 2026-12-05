@@ -1,7 +1,6 @@
 import { user } from './auth'
-import { ref, reactive, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { day } from './catalog'
 
 export interface Trip {
   id: string
@@ -15,8 +14,6 @@ export interface Trip {
 }
 
 export const useStay = defineStore('stay', () => {
-  const search = reactive({ city: '', start: day(1), end: day(4), guests: 2 })
-
   function key(name: string) {
     return user.value ? name + ':' + user.value.id : name
   }
@@ -49,5 +46,5 @@ export const useStay = defineStore('stay', () => {
       : [...saved.value, id]
   }
 
-  return { search, saved, trips, toggle }
+  return { saved, trips, toggle }
 })

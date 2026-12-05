@@ -2,12 +2,15 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+
+import { hotelLink } from './search'
 import { money, type Hotel } from './catalog'
 
 const props = defineProps<{ hotels: Hotel[] }>()
 const el = ref<HTMLElement>()
 
+const route = useRoute()
 const router = useRouter()
 let map: L.Map
 
@@ -24,7 +27,7 @@ function draw() {
       icon: L.divIcon({ className: 'marker', html: money(h.price), iconSize: [78, 30] }),
     })
       .addTo(markers)
-      .on('click', () => router.push('/hotel/' + h.id))
+      .on('click', () => router.push(hotelLink(h.id, route.query, route.path === '/favorites')))
   }
   map.fitBounds(bounds, { maxZoom: 13, padding: [50, 50] })
 }

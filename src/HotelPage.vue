@@ -11,13 +11,18 @@ import BookingForm from './BookingForm.vue'
 const route = useRoute()
 const store = useStay()
 const hotel = computed(() => hotels.find((h) => h.id === Number(route.params.id)))
+
+const backLink = computed(() => ({
+  path: route.query.from === 'favorites' ? '/favorites' : '/',
+  query: { ...route.query, from: undefined },
+}))
 </script>
 
 <template>
   <div class="hotel-actions">
-    <RouterLink to="/">
+    <RouterLink :to="backLink">
       <ArrowLeft />
-      Все отели
+      {{ backLink.path === '/favorites' ? 'Избранное' : 'Все отели' }}
     </RouterLink>
     <button
       v-if="hotel"

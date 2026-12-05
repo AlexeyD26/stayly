@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, reactive } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
+import { readStay } from './search'
 import { money, nights, overlaps, day, type Hotel } from './catalog'
 import { useStay } from './store'
 import StayFields from './StayFields.vue'
@@ -11,7 +12,7 @@ const props = defineProps<{ hotel: Hotel }>()
 const store = useStay()
 const router = useRouter()
 
-const dates = store.search
+const dates = reactive(readStay(useRoute().query))
 const count = computed(() => nights(dates.start, dates.end))
 
 const rooms = [
@@ -58,9 +59,17 @@ function book() {
 <template>
   <form class="panel" @submit.prevent="book">
     <h3>Ваша поездка</h3>
+    <p v-if="dates.datesReset" role="status">
+      Даты из ссылки недоступны. Подставили ближайшие даты, проверьте их перед бронированием.
+    </p>
     <StayFields
       :value="dates"
-      @change-date="(key, v) => (dates[key] = v)"
+      @change-date="
+        (key, v) => {
+          dates[key] = v
+          dates.datesReset = false
+        }
+      "
       @guests="dates.guests = $event"
     />
 
