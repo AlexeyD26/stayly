@@ -2,6 +2,7 @@
 import { computed, ref, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 
+import { user } from './auth'
 import { readStay } from './search'
 import { money, nights, overlaps, day, type Hotel } from './catalog'
 import { useStay } from './store'
@@ -38,10 +39,10 @@ const error = computed(() => {
   return ''
 })
 
-function book() {
+async function book() {
   if (error.value) return
 
-  store.trips.unshift({
+  const saved = await store.book({
     id: crypto.randomUUID(),
     hotel: props.hotel.id,
     start: dates.start,
@@ -52,7 +53,7 @@ function book() {
     cancelled: false,
   })
 
-  router.push('/trips')
+  if (saved) router.push('/trips')
 }
 </script>
 
@@ -92,7 +93,7 @@ function book() {
       </strong>
     </div>
     <span v-if="error" role="alert">{{ error }}</span>
-    <button :disabled="!!error">Забронировать</button>
-    <small>Демо без оплаты. Бронь сохранится в этом браузере.</small>
+    <button :disabled="!!error || store.busy || !!store.error">Забронировать</button>
+    <small>Демо без оплаты. Бронь сохранится {{ user ? 'в аккаунте' : 'в этом браузере' }}.</small>
   </form>
 </template>

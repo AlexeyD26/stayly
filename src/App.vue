@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { BedDouble, Heart, BriefcaseBusiness, House, UserRound } from '@lucide/vue'
+
+import { useStay } from './store'
+
+const store = useStay()
 </script>
 
 <template>
@@ -27,11 +31,28 @@ import { BedDouble, Heart, BriefcaseBusiness, House, UserRound } from '@lucide/v
       </RouterLink>
     </nav>
   </header>
-  <main><RouterView /></main>
+  <main>
+    <div v-if="store.error" role="alert" class="sync-error">
+      {{ store.error }}
+      <button class="light" @click="store.refresh()">Обновить данные</button>
+    </div>
+    <RouterView />
+  </main>
   <footer>Stayly · Учебный проект. Все отели вымышлены, бронирования демонстрационные.</footer>
 </template>
 
 <style scoped>
+.sync-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  background: #fff3ee;
+  margin-bottom: 16px;
+  border-radius: 12px;
+}
 @media (max-width: 520px) {
   header {
     height: auto;

@@ -46,7 +46,7 @@ function ask(trip: Trip) {
 
 function cancel() {
   const trip = store.trips.find((t) => t.id === pending.value?.id)
-  if (trip && tripStatus(trip, day()) === 'Предстоит') trip.cancelled = true
+  if (trip && tripStatus(trip, day()) === 'Предстоит') store.cancel(trip.id)
   modal.value?.close()
 }
 </script>
@@ -65,7 +65,8 @@ function cancel() {
     </button>
   </div>
 
-  <section v-if="!rows.length" class="panel empty">
+  <p v-if="store.busy && !rows.length" role="status">Загружаем поездки…</p>
+  <section v-else-if="!rows.length && !store.error" class="panel empty">
     <BriefcaseBusiness />
     <h3>{{ store.trips.length ? 'В этом разделе пока пусто' : 'Куда отправимся?' }}</h3>
     <p>Здесь появятся ваши бронирования.</p>

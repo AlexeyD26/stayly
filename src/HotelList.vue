@@ -140,6 +140,7 @@ const results = computed(() => {
         class="heart"
         :aria-pressed="store.saved.includes(hotel.id)"
         :aria-label="'Избранное — ' + hotel.name"
+        :disabled="store.busy || !!store.error"
         @click="store.toggle(hotel.id)"
       >
         <Heart :fill="store.saved.includes(hotel.id) ? 'currentColor' : 'none'" />

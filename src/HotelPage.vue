@@ -28,6 +28,7 @@ const backLink = computed(() => ({
       v-if="hotel"
       class="light"
       :aria-pressed="store.saved.includes(hotel.id)"
+      :disabled="store.busy || !!store.error"
       @click="store.toggle(hotel.id)"
     >
       <Heart :fill="store.saved.includes(hotel.id) ? 'currentColor' : 'none'" />

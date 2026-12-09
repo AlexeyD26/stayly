@@ -1,6 +1,8 @@
-import { user } from './auth'
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
+
+import { user } from './auth'
+import * as cloud from './cloud'
 
 export interface Trip {
   id: string
@@ -13,38 +15,103 @@ export interface Trip {
   cancelled: boolean
 }
 
-export const useStay = defineStore('stay', () => {
-  function key(name: string) {
-    return user.value ? name + ':' + user.value.id : name
+function guestProfile() {
+  return {
+    saved: JSON.parse(localStorage.getItem('saved') || '[]') as number[],
+    trips: JSON.parse(localStorage.getItem('trips') || '[]') as Trip[],
   }
+}
 
+export const useStay = defineStore('stay', () => {
   const saved = ref<number[]>([])
   const trips = ref<Trip[]>([])
+  const busy = ref(false)
+  const error = ref('')
+  let revision = 0
 
-  watch(
-    () => user.value?.id,
-    () => {
-      saved.value = JSON.parse(localStorage.getItem(key('saved')) || '[]')
-      trips.value = JSON.parse(localStorage.getItem(key('trips')) || '[]')
-    },
-    { immediate: true, flush: 'sync' },
-  )
+  async function refresh() {
+    const current = ++revision
+    const owner = user.value?.id
 
-  watch(saved, (v) => localStorage.setItem(key('saved'), JSON.stringify(v)), {
-    deep: true,
-    flush: 'sync',
-  })
+    busy.value = true
+    error.value = ''
+    saved.value = []
+    trips.value = []
 
-  watch(trips, (v) => localStorage.setItem(key('trips'), JSON.stringify(v)), {
-    deep: true,
-    flush: 'sync',
-  })
+    try {
+      const data = owner ? await cloud.loadProfile(owner) : guestProfile()
+      if (current !== revision) return
 
-  function toggle(id: number) {
-    saved.value = saved.value.includes(id)
-      ? saved.value.filter((x) => x !== id)
-      : [...saved.value, id]
+      saved.value = data.saved
+      trips.value = data.trips
+    } catch {
+      if (current === revision) error.value = 'Не удалось загрузить поездки и избранное.'
+    } finally {
+      if (current === revision) busy.value = false
+    }
   }
 
-  return { saved, trips, toggle }
+  watch(() => user.value?.id, refresh, { immediate: true, flush: 'sync' })
+
+  async function save(change: () => Promise<void>) {
+    if (busy.value || error.value) return false
+
+    const current = revision
+    busy.value = true
+
+    try {
+      await change()
+      return current === revision
+    } catch (reason) {
+      if (current !== revision) return false
+
+      const code = (reason as { code?: string })?.code
+      error.value =
+        code === '23P01'
+          ? 'Уже есть бронь на эти даты. Обновите список поездок.'
+          : 'Не удалось сохранить изменения. Обновите данные и повторите попытку.'
+      return false
+    } finally {
+      if (current === revision) busy.value = false
+    }
+  }
+
+  function toggle(id: number) {
+    return save(async () => {
+      const add = !saved.value.includes(id)
+      const next = add ? [...saved.value, id] : saved.value.filter((x) => x !== id)
+      const current = revision
+
+      if (user.value) await cloud.setFavorite(id, add)
+      else localStorage.setItem('saved', JSON.stringify(next))
+
+      if (current === revision) saved.value = next
+    })
+  }
+
+  function book(trip: Trip) {
+    return save(async () => {
+      const current = revision
+      const record = user.value ? await cloud.createTrip(trip) : trip
+      if (current !== revision) return
+
+      const next = [record, ...trips.value]
+      if (!user.value) localStorage.setItem('trips', JSON.stringify(next))
+      trips.value = next
+    })
+  }
+
+  function cancel(id: string) {
+    return save(async () => {
+      const current = revision
+      const next = trips.value.map((t) => (t.id === id ? { ...t, cancelled: true } : t))
+
+      if (user.value) await cloud.cancelTrip(id)
+      else localStorage.setItem('trips', JSON.stringify(next))
+
+      if (current === revision) trips.value = next
+    })
+  }
+
+  return { saved, trips, busy, error, refresh, toggle, book, cancel }
 })
