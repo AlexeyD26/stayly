@@ -74,6 +74,10 @@ async function book() {
       @guests="dates.guests = $event"
     />
 
+    <p v-if="quantity > 1" class="capacity">
+      В одном номере до двух гостей. В стоимость входят два номера.
+    </p>
+
     <fieldset class="rooms">
       <legend>
         Категория номера

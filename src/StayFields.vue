@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { CalendarDays, Users, Minus, Plus } from '@lucide/vue'
 
-import { day } from './catalog'
+import { day, nextDay } from './catalog'
 
-defineProps<{ value: { start: string; end: string; guests: number } }>()
+const props = defineProps<{ value: { start: string; end: string; guests: number } }>()
 const emit = defineEmits<{
   changeDate: [key: 'start' | 'end', value: string]
   guests: [count: number]
 }>()
+
+function changeDate(key: 'start' | 'end', event: Event) {
+  const value = (event.target as HTMLInputElement).value
+  emit('changeDate', key, value)
+
+  if (key === 'start' && value && value >= props.value.end) {
+    emit('changeDate', 'end', nextDay(value))
+  }
+}
 </script>
 
 <template>
@@ -18,9 +27,9 @@ const emit = defineEmits<{
       required
       type="date"
       lang="ru"
-      :min="key === 'start' ? day() : value.start"
+      :min="key === 'start' ? day() : nextDay(value.start || day())"
       :value="value[key]"
-      @change="emit('changeDate', key, ($event.target as HTMLInputElement).value)"
+      @change="changeDate(key, $event)"
     />
   </label>
 

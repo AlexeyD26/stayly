@@ -215,6 +215,12 @@ export function day(offset = 0) {
   ].join('-')
 }
 
+export function nextDay(date: string) {
+  const next = new Date(date)
+  next.setUTCDate(next.getUTCDate() + 1)
+  return next.toISOString().slice(0, 10)
+}
+
 export function nights(start: string, end: string) {
   const count = (Date.parse(end) - Date.parse(start)) / 86400000
   return Number.isInteger(count) && count > 0 ? count : 0
