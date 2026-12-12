@@ -19,6 +19,7 @@ const markers = L.layerGroup()
 function draw() {
   markers.clearLayers()
   const bounds = L.latLngBounds([])
+
   for (const h of props.hotels) {
     const point = L.latLng(h.lat, h.lng)
     bounds.extend(point)
@@ -41,6 +42,7 @@ onMounted(() => {
   markers.addTo(map)
   draw()
 })
+
 watch(() => props.hotels, draw)
 onBeforeUnmount(() => map.remove())
 </script>

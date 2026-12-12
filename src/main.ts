@@ -1,10 +1,10 @@
-import { connect } from './auth'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
-import { VueQueryPlugin } from '@tanstack/vue-query'
 import '@fontsource-variable/manrope'
 import './style.scss'
+
+import { connect } from './auth'
 import App from './App.vue'
 import HotelList from './HotelList.vue'
 
@@ -28,4 +28,4 @@ const router = createRouter({
 
 await connect()
 
-createApp(App).use(createPinia()).use(router).use(VueQueryPlugin).mount('#app')
+createApp(App).use(createPinia()).use(router).mount('#app')

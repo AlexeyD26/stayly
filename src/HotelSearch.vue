@@ -14,10 +14,13 @@ const draft = ref(readStay(route.query))
 const error = ref(false)
 
 watch(
-  () => [route.query.city, route.query.start, route.query.end, route.query.guests] as const,
-  (next, previous) => {
-    if (next.every((value, index) => value === previous[index])) return
-
+  [
+    () => route.query.city,
+    () => route.query.start,
+    () => route.query.end,
+    () => route.query.guests,
+  ],
+  () => {
     draft.value = readStay(route.query)
     error.value = false
   },

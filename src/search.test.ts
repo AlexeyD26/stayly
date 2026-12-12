@@ -32,7 +32,13 @@ it('игнорирует неизвестные и повторяющиеся з
 it('сохраняет режим карты, сортировку и цену', () => {
   expect(readFilters({ view: 'map', sort: 'price', limit: '7000' })).toEqual({
     map: true,
+    top: false,
     sort: 'price',
     limit: 7000,
   })
+})
+
+it('включает высокий рейтинг только по значению 9.5', () => {
+  expect(readFilters({ rating: '9.5' }).top).toBe(true)
+  expect(readFilters({ rating: '1' }).top).toBe(false)
 })

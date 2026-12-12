@@ -1,9 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { BedDouble, Heart, BriefcaseBusiness, House, UserRound } from '@lucide/vue'
 
 import { useStay } from './store'
 
 const store = useStay()
+const route = useRoute()
+
+const stayQuery = computed(() => {
+  const { start, end, guests } = route.query
+  return { start, end, guests }
+})
 </script>
 
 <template>
@@ -13,11 +21,11 @@ const store = useStay()
       stayly
     </RouterLink>
     <nav>
-      <RouterLink to="/">
+      <RouterLink :to="{ path: '/', query: stayQuery }">
         <BedDouble />
         Отели
       </RouterLink>
-      <RouterLink to="/favorites">
+      <RouterLink :to="{ path: '/favorites', query: stayQuery }">
         <Heart />
         Избранное
       </RouterLink>

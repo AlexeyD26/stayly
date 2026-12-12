@@ -1,67 +1,38 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { useQuery } from '@tanstack/vue-query'
-import {
-  RotateCcw,
-  Heart,
-  Star,
-  Map as MapIcon,
-  List,
-  ChevronDown,
-  ArrowUpDown,
-  SlidersHorizontal,
-} from '@lucide/vue'
+import { computed, defineAsyncComponent } from 'vue'
+import { useRoute } from 'vue-router'
+import { Search, Heart } from '@lucide/vue'
 
-import { hotels, money, nights } from './catalog'
+import HotelFilters from './HotelFilters.vue'
+import { hotels, nights } from './catalog'
 import { useStay } from './store'
+import HotelCard from './HotelCard.vue'
 import HotelSearch from './HotelSearch.vue'
-import { readStay, readFilters, budgets, hotelLink } from './search'
-import HotelMap from './HotelMap.vue'
+import { readStay, readFilters, hotelLink } from './search'
+
+const HotelMap = defineAsyncComponent(() => import('./HotelMap.vue'))
 
 const store = useStay()
 const route = useRoute()
 
 const favorites = computed(() => route.path === '/favorites')
-
-const router = useRouter()
 const stay = computed(() => readStay(route.query))
 const filters = computed(() => readFilters(route.query))
 const costMultiplier = computed(
   () => nights(stay.value.start, stay.value.end) * Math.ceil(stay.value.guests / 2),
 )
 
-function update(values: { limit?: number; sort?: string; view?: string }) {
-  router.replace({ query: { ...route.query, ...values } })
-}
-
-const limit = computed({
-  get: () => filters.value.limit,
-  set: (value: number) => update({ limit: value || undefined }),
-})
-
-const sort = computed({
-  get: () => filters.value.sort,
-  set: (value: string) => update({ sort: value || undefined }),
-})
-
-const { data } = useQuery({
-  queryKey: ['hotels'],
-  queryFn: async () => hotels,
-  initialData: hotels,
-  staleTime: Infinity,
-})
-
 const results = computed(() => {
-  const list = data.value.filter(
-    (h) =>
-      (favorites.value
-        ? store.saved.includes(h.id)
-        : !stay.value.city || h.city === stay.value.city) &&
-      (!limit.value || h.price <= limit.value),
-  )
-  if (sort.value === 'price') list.sort((a, b) => a.price - b.price)
-  if (sort.value === 'rating') list.sort((a, b) => b.rating - a.rating)
+  const list = hotels.filter((hotel) => {
+    if (favorites.value && !store.saved.includes(hotel.id)) return false
+    if (!favorites.value && stay.value.city && hotel.city !== stay.value.city) return false
+    if (filters.value.top && hotel.rating < 9.5) return false
+
+    return !filters.value.limit || hotel.price <= filters.value.limit
+  })
+
+  if (filters.value.sort === 'price') list.sort((a, b) => a.price - b.price)
+  if (filters.value.sort === 'rating') list.sort((a, b) => b.rating - a.rating)
   return list
 })
 </script>
@@ -80,92 +51,59 @@ const results = computed(() => {
     <HotelSearch />
   </template>
 
-  <div class="toolbar">
-    <h2>{{ favorites ? 'Избранное' : stay.city || 'Популярные отели' }}</h2>
-    <div class="filter" :class="{ active: limit }">
-      <SlidersHorizontal />
-      <select v-model="limit" aria-label="Цена за ночь">
-        <option :value="0">Любая цена</option>
-        <option v-for="n in budgets" :key="n" :value="n">до {{ money(n) }}</option>
-      </select>
-      <ChevronDown />
-    </div>
-    <div class="filter" :class="{ active: sort }">
-      <ArrowUpDown />
-      <select v-model="sort" aria-label="Сортировка">
-        <option value="">Рекомендуем</option>
-        <option value="price">Сначала дешевле</option>
-        <option value="rating">По рейтингу</option>
-      </select>
-      <ChevronDown />
-    </div>
-    <button class="light" @click="update({ view: filters.map ? undefined : 'map' })">
-      <List v-if="filters.map" />
-      <MapIcon v-else />
-      {{ filters.map ? 'Списком' : 'На карте' }}
-    </button>
-  </div>
-  <div v-if="limit || sort" class="result-info">
-    <span role="status">Найдено отелей — {{ results.length }}</span>
-    <button @click="update({ limit: undefined, sort: undefined })">
-      <RotateCcw />
-      Сбросить фильтры
-    </button>
-  </div>
+  <HotelFilters
+    :title="favorites ? 'Избранное' : stay.city || 'Популярные отели'"
+    :count="results.length"
+  />
 
-  <p v-if="!results.length">
-    {{ limit ? 'Попробуйте увеличить бюджет.' : 'Нажмите на сердечко, чтобы сохранить отель.' }}
-  </p>
+  <p v-if="favorites && store.busy && !store.saved.length" role="status">Загружаем избранное…</p>
+
+  <section v-else-if="!results.length" class="empty">
+    <template v-if="favorites && !store.saved.length">
+      <Heart />
+      <h3>Здесь будут ваши любимые отели</h3>
+      <p>Нажмите на сердечко в карточке отеля, чтобы сохранить его.</p>
+      <RouterLink to="/">Выбрать отель →</RouterLink>
+    </template>
+    <template v-else>
+      <Search />
+      <h3>Подходящих отелей нет</h3>
+      <p>Сбросьте фильтры или выберите другое направление.</p>
+    </template>
+  </section>
+
   <HotelMap v-else-if="filters.map" :hotels="results" />
   <div v-else class="grid">
-    <article v-for="hotel in results" :key="hotel.id">
-      <RouterLink :to="hotelLink(hotel.id, route.query, favorites)">
-        <img :src="'/' + hotel.photo + '.jpg'" :alt="hotel.name" />
-        <h3>
-          {{ hotel.name }}
-          <small>
-            <Star fill="currentColor" />
-            {{ hotel.rating.toFixed(1).replace('.', ',') }}
-          </small>
-        </h3>
-        <p>{{ hotel.city }} · {{ hotel.area }}</p>
-        <strong>от {{ money(hotel.price) }}</strong>
-        за ночь
-        <p>
-          За поездку от
-          {{ money(hotel.price * costMultiplier) }}
-        </p>
-      </RouterLink>
-      <button
-        class="heart"
-        :aria-pressed="store.saved.includes(hotel.id)"
-        :aria-label="'Избранное — ' + hotel.name"
-        :disabled="store.busy || !!store.error"
-        @click="store.toggle(hotel.id)"
-      >
-        <Heart :fill="store.saved.includes(hotel.id) ? 'currentColor' : 'none'" />
-      </button>
-    </article>
+    <HotelCard
+      v-for="hotel in results"
+      :key="hotel.id"
+      :hotel="hotel"
+      :to="hotelLink(hotel.id, route.query, favorites)"
+      :total="hotel.price * costMultiplier"
+    />
   </div>
 </template>
 
 <style scoped>
-.result-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-  font-size: 14px;
-  color: #58665f;
-  margin: -10px 0 16px;
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  background: #f6faf8;
+  border-radius: 20px;
 }
-.result-info button {
-  background: transparent;
+.empty svg {
+  width: 32px;
+  height: 32px;
   color: #00765b;
-  padding: 8px 0;
 }
-.result-info svg {
-  width: 16px;
+.empty a {
+  font-weight: 750;
+  color: #00765b;
+}
+.empty h3 {
+  margin: 0;
 }
 </style>

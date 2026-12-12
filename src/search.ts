@@ -24,11 +24,12 @@ export function readStay({ city, start, end, guests }: LocationQuery) {
   }
 }
 
-export function readFilters({ limit, sort, view }: LocationQuery) {
+export function readFilters({ limit, sort, view, rating }: LocationQuery) {
   return {
     limit: typeof limit === 'string' && budgets.includes(Number(limit)) ? Number(limit) : 0,
     sort: sort === 'price' || sort === 'rating' ? sort : '',
     map: view === 'map',
+    top: rating === '9.5',
   }
 }
 
